@@ -1,0 +1,88 @@
+<UserControl x:Class="KioskBrowser.SystemTrayControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="LeftToRight">
+    <UserControl.Resources>
+        <Style x:Key="TrayButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ChromeText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="Margin" Value="1,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <!-- Wi-Fi -->
+        <Button x:Name="WifiButton" Style="{StaticResource TrayButton}" Click="Wifi_Click" ToolTip="الواي فاي">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE701;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/>
+                <TextBlock x:Name="WifiText" Margin="6,0,0,0" Text="..." MaxWidth="120" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+        <Popup x:Name="WifiPopup" PlacementTarget="{Binding ElementName=WifiButton}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
+            <Border Background="{DynamicResource ChromeBg}" BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1" CornerRadius="8" Padding="10" Width="300" Margin="6">
+                <StackPanel FlowDirection="RightToLeft">
+                    <TextBlock Text="الشبكات المتاحة" FontWeight="SemiBold" Foreground="{DynamicResource ChromeText}" Margin="0,0,0,6"/>
+                    <ListBox x:Name="WifiList" Height="170" Background="{DynamicResource FieldBg}" BorderBrush="{DynamicResource ChromeBorder}"
+                             Foreground="{DynamicResource ChromeText}" FlowDirection="LeftToRight" MouseDoubleClick="WifiList_DoubleClick"/>
+                    <TextBlock x:Name="WifiMessage" Foreground="{DynamicResource ChromeMuted}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="اتصال" Style="{StaticResource TrayButton}" Click="WifiConnect_Click" Background="{DynamicResource Hover}"/>
+                        <Button Content="تحديث" Style="{StaticResource TrayButton}" Click="WifiRefresh_Click"/>
+                        <Button Content="قطع الاتصال" Style="{StaticResource TrayButton}" Click="WifiDisconnect_Click"/>
+                        <Button Content="إعدادات ويندوز" Style="{StaticResource TrayButton}" Click="WifiSettings_Click"/>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- Volume -->
+        <Button x:Name="VolumeButton" Style="{StaticResource TrayButton}" Click="Volume_Click" ToolTip="الصوت">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="VolumeGlyph" Text="&#xE767;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/>
+                <TextBlock x:Name="VolumeText" Margin="6,0,0,0" Text="--" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+        <Popup x:Name="VolumePopup" PlacementTarget="{Binding ElementName=VolumeButton}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
+            <Border Background="{DynamicResource ChromeBg}" BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Width="240" Margin="6">
+                <StackPanel>
+                    <Slider x:Name="VolumeSlider" Minimum="0" Maximum="100" SmallChange="2" LargeChange="10"
+                            IsMoveToPointEnabled="True" ValueChanged="VolumeSlider_ValueChanged"/>
+                    <Button x:Name="MuteButton" Content="كتم / إلغاء الكتم" Style="{StaticResource TrayButton}" Click="Mute_Click" Margin="0,8,0,0"
+                            FlowDirection="RightToLeft"/>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+        <!-- Keyboard layout -->
+        <Button x:Name="KeyboardButton" Style="{StaticResource TrayButton}" Click="Keyboard_Click" ToolTip="لغة الإدخال (اضغط للتبديل)">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE765;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"/>
+                <TextBlock x:Name="KeyboardText" Margin="6,0,0,0" Text="--" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+
+        <!-- Clock -->
+        <TextBlock x:Name="ClockText" Margin="8,0,2,0" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource ChromeText}"/>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,490 @@
+<Window x:Class="KioskBrowser.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="clr-namespace:KioskBrowser.Controls"
+        xmlns:local="clr-namespace:KioskBrowser"
+        Title="Kiosk Browser"
+        Width="1280" Height="800"
+        MinWidth="700" MinHeight="450"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource ChromeBg}"
+        Foreground="{DynamicResource ChromeText}"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        BorderBrush="{DynamicResource WinBorder}"
+        BorderThickness="1"
+        PreviewKeyDown="Window_KeyDown"
+        Closing="Window_Closing"
+        StateChanged="Window_StateChanged">
+
+    <Window.Resources>
+
+        <!-- Flat round icon button used everywhere in the toolbar / tabs -->
+        <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="1,0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ChromeMuted}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="16">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Minimize / maximize -->
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ChromeText2}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Pressed}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Close button: red on hover -->
+        <Style x:Key="CaptionCloseButton" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ChromeText2}"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#E81123"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Bookmark chip on the bookmarks bar -->
+        <Style x:Key="BookmarkButton" TargetType="Button">
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="0,0,2,0"/>
+            <Setter Property="Padding" Value="9,0"/>
+            <Setter Property="MaxWidth" Value="190"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="13" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TabHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rounded address bar container (turns white with a blue ring when focused) -->
+        <Style x:Key="OmniBorderStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource FieldBg}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="Height" Value="36"/>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ChromeBg}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Borderless text box used inside the address bar -->
+        <Style x:Key="OmniTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource ChromeText}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tab shape -->
+        <Style x:Key="TabItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8,8,0,0" Margin="1,0" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TabHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeBg}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tab content: favicon / spinner, title, close button -->
+        <DataTemplate x:Key="TabItemTemplate">
+            <Grid Margin="10,0,4,0" Background="Transparent" ToolTip="{Binding Title}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Grid Width="16" Height="16" VerticalAlignment="Center">
+                    <Image Source="{Binding Favicon}" Width="16" Height="16"/>
+                    <Ellipse Width="14" Height="14" Stroke="{DynamicResource Accent}" StrokeThickness="2"
+                             StrokeDashArray="2.5 1.5" RenderTransformOrigin="0.5,0.5">
+                        <Ellipse.RenderTransform>
+                            <RotateTransform Angle="0"/>
+                        </Ellipse.RenderTransform>
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLoading}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard x:Name="SpinStoryboard">
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                     From="0" To="360" Duration="0:0:0.9" RepeatBehavior="Forever"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <StopStoryboard BeginStoryboardName="SpinStoryboard"/>
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                </Grid>
+
+                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource ChromeText}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="8,0,4,0"/>
+
+                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE711;"
+                        Width="20" Height="20" FontSize="9" Margin="0" Click="TabClose_Click" ToolTip="إغلاق علامة التبويب"/>
+
+                <Grid.ContextMenu>
+                    <ContextMenu FlowDirection="RightToLeft">
+                        <MenuItem Header="إعادة تحميل" Click="TabMenuReload_Click"/>
+                        <MenuItem Header="تكرار علامة التبويب" Click="TabMenuDuplicate_Click"/>
+                        <Separator/>
+                        <MenuItem Header="إغلاق علامة التبويب" Click="TabMenuClose_Click"/>
+                        <MenuItem Header="إغلاق العلامات الأخرى" Click="TabMenuCloseOthers_Click"/>
+                    </ContextMenu>
+                </Grid.ContextMenu>
+            </Grid>
+        </DataTemplate>
+
+        <!-- One row in the address-bar suggestions -->
+        <DataTemplate x:Key="SuggestionTemplate">
+            <DockPanel Margin="12,6" LastChildFill="True">
+                <TextBlock DockPanel.Dock="Left" Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets"
+                           FontSize="13" Foreground="{DynamicResource ChromeMuted}" Width="24" VerticalAlignment="Center"/>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" FontSize="13" Foreground="{DynamicResource ChromeText}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource Accent}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+
+        <!-- One chip on the bookmarks bar -->
+        <DataTemplate x:Key="BookmarkTemplate">
+            <Button Style="{StaticResource BookmarkButton}" Click="Bookmark_Click" ToolTip="{Binding Url}">
+                <DockPanel LastChildFill="True">
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE734;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                               Foreground="{DynamicResource ChromeMuted}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource ChromeText2}"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Button.ContextMenu>
+                    <ContextMenu FlowDirection="RightToLeft">
+                        <MenuItem Header="فتح في علامة تبويب جديدة" Click="BookmarkOpenNewTab_Click"/>
+                        <MenuItem Header="حذف" Click="BookmarkDelete_Click"/>
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38"/>   <!-- 0: tab strip + window buttons -->
+            <RowDefinition Height="Auto"/> <!-- 1: toolbar -->
+            <RowDefinition Height="Auto"/> <!-- 2: loading bar -->
+            <RowDefinition Height="Auto"/> <!-- 3: bookmarks bar -->
+            <RowDefinition Height="Auto"/> <!-- 4: find bar -->
+            <RowDefinition Height="*"/>    <!-- 5: page -->
+            <RowDefinition Height="22"/>   <!-- 6: status bar -->
+        </Grid.RowDefinitions>
+
+        <!-- ===== Tab strip ===== -->
+        <Grid x:Name="TitleBar" Grid.Row="0" Background="{DynamicResource TitleBarBg}" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel x:Name="TabRegion" Grid.Column="0" Orientation="Horizontal"
+                        Margin="8,6,0,0" VerticalAlignment="Bottom" SizeChanged="TabRegion_SizeChanged">
+                <ListBox x:Name="TabStrip" Background="Transparent" BorderThickness="0" Padding="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                         ItemContainerStyle="{StaticResource TabItemStyle}"
+                         ItemTemplate="{StaticResource TabItemTemplate}"
+                         SelectionChanged="TabStrip_SelectionChanged"
+                         PreviewMouseUp="TabStrip_PreviewMouseUp">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ctl:ShrinkingTabPanel MaxTabWidth="240" MinTabWidth="44"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+                <Button x:Name="NewTabButton" Style="{StaticResource IconButton}" Content="&#xE710;"
+                        Width="28" Height="28" Margin="4,0,0,2" VerticalAlignment="Center"
+                        Click="NewTab_Click" ToolTip="علامة تبويب جديدة (Ctrl+T)"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Min_Click" ToolTip="تصغير"/>
+                <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Max_Click" ToolTip="تكبير / استعادة"/>
+                <Button x:Name="CloseButton" Style="{StaticResource CaptionCloseButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="إغلاق (للمسؤول فقط)"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ===== Toolbar ===== -->
+        <Border x:Name="ToolbarHost" Grid.Row="1" Background="{DynamicResource ChromeBg}" Padding="8,4"
+                BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BackButton" Style="{StaticResource IconButton}" Content="&#xE72B;" Click="Back_Click" MouseRightButtonUp="Back_RightClick" ToolTip="رجوع (Alt+←) — كليك يمين لعرض السجل"/>
+                    <Button x:Name="ForwardButton" Style="{StaticResource IconButton}" Content="&#xE72A;" Click="Forward_Click" MouseRightButtonUp="Forward_RightClick" ToolTip="تقدم (Alt+→) — كليك يمين لعرض السجل"/>
+                    <Button x:Name="ReloadButton" Style="{StaticResource IconButton}" Content="&#xE72C;" Click="Refresh_Click" ToolTip="تحديث (Ctrl+R)"/>
+                    <Button x:Name="HomeButton" Style="{StaticResource IconButton}" Content="&#xE80F;" Click="Home_Click" ToolTip="الصفحة الرئيسية (Alt+Home)"/>
+                </StackPanel>
+
+                <Border x:Name="OmniBorder" Grid.Column="1" Margin="8,0" Style="{StaticResource OmniBorderStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock x:Name="SecurityIcon" Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets"
+                                   FontSize="13" Foreground="{DynamicResource ChromeMuted}" Margin="12,0,6,0" VerticalAlignment="Center"/>
+
+                        <TextBox x:Name="AddressBox" Grid.Column="1" Style="{StaticResource OmniTextBox}"
+                                 PreviewMouseLeftButtonDown="AddressBox_PreviewMouseLeftButtonDown"
+                                 PreviewKeyDown="AddressBox_PreviewKeyDown"
+                                 TextChanged="AddressBox_TextChanged"
+                                 LostKeyboardFocus="AddressBox_LostKeyboardFocus"
+                                 ToolTip="اكتب عنوان الموقع أو كلمات البحث ثم Enter"/>
+
+                        <Button x:Name="StarButton" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE734;"
+                                Width="28" Height="28" Margin="0,0,4,0" Click="Star_Click" ToolTip="إضافة إلى العلامات المرجعية (Ctrl+D)"/>
+
+                        <Popup x:Name="SuggestPopup" PlacementTarget="{Binding ElementName=OmniBorder}"
+                               Placement="Bottom" StaysOpen="True" AllowsTransparency="False">
+                            <Border Width="{Binding ActualWidth, ElementName=OmniBorder}" Background="{DynamicResource ChromeBg}"
+                                    BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="1" Padding="0,4">
+                                <ListBox x:Name="SuggestList" BorderThickness="0" Background="{DynamicResource ChromeBg}" MaxHeight="360"
+                                         ItemTemplate="{StaticResource SuggestionTemplate}"
+                                         HorizontalContentAlignment="Stretch"
+                                         PreviewMouseLeftButtonDown="SuggestList_PreviewMouseLeftButtonDown"/>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ClearSiteButton" Style="{StaticResource IconButton}" Content="&#xE74D;" Click="ClearSite_Click" ToolTip="مسح الارتباطات وبيانات هذا الموقع (للمواقع التي تعلق)"/>
+                    <Button x:Name="PipButton" Style="{StaticResource IconButton}" Click="Pip_Click" ToolTip="صورة داخل صورة (Picture-in-Picture)">
+                        <Viewbox Width="16" Height="16">
+                            <Canvas Width="16" Height="16">
+                                <Path Data="M2,3.5 H14 V12.5 H2 Z" StrokeThickness="1.3" StrokeLineJoin="Round"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <Path Data="M8.2,7.6 H12.6 V11 H8.2 Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </Canvas>
+                        </Viewbox>
+                    </Button>
+                    <Button x:Name="ExtensionsButton" Style="{StaticResource IconButton}" Content="&#xEA86;" Click="ExtensionsButton_Click" ToolTip="الإضافات" Visibility="Collapsed"/>
+                    <Button x:Name="SignOutButton" Style="{StaticResource IconButton}" Content="&#xE77B;" Click="SignOut_Click" ToolTip="تسجيل خروج المستخدم"/>
+                    <Button x:Name="RestartPcButton" Style="{StaticResource IconButton}" Content="&#xE777;" Click="Restart_Click" ToolTip="إعادة تشغيل الجهاز" Foreground="#B45309"/>
+                    <Button x:Name="ShutdownPcButton" Style="{StaticResource IconButton}" Content="&#xE7E8;" Click="Shutdown_Click" ToolTip="إيقاف تشغيل الجهاز" Foreground="#B91C1C"/>
+                    <Button x:Name="MenuButton" Style="{StaticResource IconButton}" Content="&#xE712;" Click="Menu_Click" ToolTip="القائمة">
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="MainMenu" FlowDirection="RightToLeft">
+                                <MenuItem Header="علامة تبويب جديدة" Tag="&#xE710;" InputGestureText="Ctrl+T" Click="MenuNewTab_Click"/>
+                                <MenuItem Header="إعادة فتح علامة التبويب المغلقة" Tag="&#xE7A7;" InputGestureText="Ctrl+Shift+T" Click="MenuReopenTab_Click"/>
+                                <Separator/>
+                                <MenuItem Header="السجل" Tag="&#xE81C;" InputGestureText="Ctrl+H" Click="MenuHistory_Click"/>
+                                <MenuItem x:Name="MenuBookmark" Header="إضافة الصفحة إلى العلامات المرجعية" Tag="&#xE734;" InputGestureText="Ctrl+D" Click="MenuBookmark_Click"/>
+                                <MenuItem x:Name="MenuBookmarksBar" Header="إظهار شريط العلامات المرجعية" Tag="&#xE8F1;" InputGestureText="Ctrl+Shift+B"
+                                          IsCheckable="True" Click="MenuBookmarksBar_Click"/>
+                                <Separator/>
+                                <MenuItem Header="تكبير" Tag="&#xE8A3;" InputGestureText="Ctrl +" Click="MenuZoomIn_Click"/>
+                                <MenuItem Header="تصغير" Tag="&#xE71F;" InputGestureText="Ctrl -" Click="MenuZoomOut_Click"/>
+                                <MenuItem Header="إعادة ضبط التكبير" Tag="&#xE73F;" InputGestureText="Ctrl 0" Click="MenuZoomReset_Click"/>
+                                <MenuItem Header="بحث في الصفحة" Tag="&#xE721;" InputGestureText="Ctrl+F" Click="MenuFind_Click"/>
+                                <MenuItem Header="مسح الارتباطات وبيانات هذا الموقع" Tag="&#xE74D;" Click="ClearSite_Click"/>
+                                <Separator/>
+                                <MenuItem Header="للمسؤول" Style="{StaticResource MenuSectionLabel}"/>
+                                <MenuItem Header="المواقع المحمية" Tag="&#xE72E;" Click="ProtectedSites_Click"/>
+                                <MenuItem Header="المواقع المحظورة" Tag="&#xE783;" Click="BlockedSites_Click"/>
+                                <MenuItem Header="الكلمات المحظورة في العنوان" Tag="&#xE70F;" Click="BlockedKeywords_Click"/>
+                                <MenuItem Header="الإضافات" Tag="&#xEA86;" Click="Extensions_Click"/>
+                                <MenuItem Header="إعدادات المتصفح" Tag="&#xE713;" Click="BrowserSettings_Click"/>
+                                <MenuItem Header="تغيير رقم المسؤول" Tag="&#xE8D7;" Click="ChangeAdminPin_Click"/>
+                                <MenuItem Header="مزامنة القواعد الآن" Tag="&#xE895;" Click="SyncNow_Click"/>
+                                <MenuItem Header="تحديث المتصفح" Tag="&#xE896;" Click="CheckUpdates_Click"/>
+                                <Separator/>
+                                <MenuItem Header="تسجيل خروج المستخدم" Tag="&#xE77B;" Click="SignOut_Click"/>
+                                <MenuItem Header="إعادة تشغيل الجهاز" Tag="&#xE777;" Foreground="#D97706" Click="Restart_Click"/>
+                                <MenuItem Header="إيقاف تشغيل الجهاز" Tag="&#xE7E8;" Foreground="#DC2626" Click="Shutdown_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== Loading bar ===== -->
+        <ProgressBar x:Name="LoadingBar" Grid.Row="2" Height="3" IsIndeterminate="True" Visibility="Hidden"
+                     Foreground="{DynamicResource Accent}" Background="Transparent" BorderThickness="0"/>
+
+        <!-- ===== Bookmarks bar ===== -->
+        <Border x:Name="BookmarksBarHost" Grid.Row="3" Background="{DynamicResource ChromeBg}" Padding="8,3" Visibility="Collapsed"
+                BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="0,0,0,1">
+            <ItemsControl x:Name="BookmarksBar" ItemTemplate="{StaticResource BookmarkTemplate}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+            </ItemsControl>
+        </Border>
+
+        <!-- ===== Find in page ===== -->
+        <Border x:Name="FindBar" Grid.Row="4" Background="{DynamicResource PanelBg}" Padding="10,5" Visibility="Collapsed"
+                BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock x:Name="FindStatus" Foreground="#B91C1C" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox x:Name="FindBox" Width="260" Padding="8,4" FontSize="13"
+                         TextChanged="FindBox_TextChanged" PreviewKeyDown="FindBox_PreviewKeyDown"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE70E;" Margin="6,0,0,0" Click="FindPrev_Click" ToolTip="السابق"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE70D;" Click="FindNext_Click" ToolTip="التالي"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE711;" Click="FindClose_Click" ToolTip="إغلاق (Esc)"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ===== Page area: each tab adds its own WebView2 here ===== -->
+        <Grid x:Name="ContentHost" Grid.Row="5" Background="{DynamicResource ChromeBg}">
+            <Border x:Name="BlockedOverlay" Background="{DynamicResource PanelBg}" Visibility="Collapsed">
+                <Border HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460" MinWidth="320"
+                        Background="{DynamicResource ChromeBg}" BorderBrush="{DynamicResource ChromeBorder}"
+                        BorderThickness="1" CornerRadius="12" Padding="36,32">
+                    <StackPanel>
+                        <Border Width="64" Height="64" CornerRadius="32" HorizontalAlignment="Center"
+                                Background="{DynamicResource Hover}" BorderBrush="{DynamicResource DangerText}" BorderThickness="2">
+                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="26"
+                                       Foreground="{DynamicResource DangerText}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="تم حظر هذه الصفحة" FontSize="22" FontWeight="SemiBold" Margin="0,18,0,0"
+                                   Foreground="{DynamicResource ChromeText}" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="BlockedMessage" Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="22"
+                                   FontSize="14" Foreground="{DynamicResource ChromeMuted}" TextAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,26,0,0">
+                            <Button Content="الصفحة الرئيسية" Click="Home_Click" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"/>
+                            <Button Content="رجوع" Click="Back_Click" Style="{StaticResource ModernButton}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Border>
+        </Grid>
+
+        <!-- ===== Status bar ===== -->
+        <Border x:Name="StatusBarHost" Grid.Row="6" Background="{DynamicResource FieldBg}" Padding="10,2" BorderBrush="{DynamicResource ChromeBorder}" BorderThickness="0,1,0,0">
+            <DockPanel LastChildFill="True">
+                <local:SystemTrayControl x:Name="SystemTray" DockPanel.Dock="Right" Margin="12,0,0,0"/>
+                <TextBlock x:Name="ZoomText" DockPanel.Dock="Right" FontSize="11" Foreground="{DynamicResource Accent}" Cursor="Hand"
+                           Visibility="Collapsed" Margin="12,0,0,0" ToolTip="اضغط لإعادة التكبير إلى 100%"
+                           MouseLeftButtonUp="ZoomText_MouseLeftButtonUp"/>
+                <TextBlock x:Name="StatusText" FontSize="11" Foreground="{DynamicResource ChromeMuted}" Text="جاهز" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

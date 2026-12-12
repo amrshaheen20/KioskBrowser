@@ -1,0 +1,45 @@
+<Application x:Class="KioskBrowser.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Styles/ModernStyles.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
+        <SolidColorBrush x:Key="WindowBackground" Color="#111827"/>
+        <SolidColorBrush x:Key="ToolbarBackground" Color="#1F2937"/>
+        <SolidColorBrush x:Key="ForegroundBrush" Color="#F9FAFB"/>
+        <SolidColorBrush x:Key="ChromeBg" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ChromeText" Color="#202124"/>
+        <SolidColorBrush x:Key="ChromeText2" Color="#3C4043"/>
+        <SolidColorBrush x:Key="ChromeMuted" Color="#5F6368"/>
+        <SolidColorBrush x:Key="ChromeBorder" Color="#DADCE0"/>
+        <SolidColorBrush x:Key="Accent" Color="#1A73E8"/>
+        <SolidColorBrush x:Key="FieldBg" Color="#F1F3F4"/>
+        <SolidColorBrush x:Key="PanelBg" Color="#F8F9FA"/>
+        <SolidColorBrush x:Key="Hover" Color="#E3E5E8"/>
+        <SolidColorBrush x:Key="Pressed" Color="#CDD0D5"/>
+        <SolidColorBrush x:Key="TabHover" Color="#E9EBEE"/>
+        <SolidColorBrush x:Key="TitleBarBg" Color="#DEE1E6"/>
+        <SolidColorBrush x:Key="WinBorder" Color="#9AA0A6"/>
+        <SolidColorBrush x:Key="DangerText" Color="#991B1B"/>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#F9FAFB"/>
+            <Setter Property="Background" Value="#374151"/>
+            <Setter Property="BorderBrush" Value="#4B5563"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="#111827"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+      </ResourceDictionary>
+    </Application.Resources>
+</Application>

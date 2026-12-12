@@ -1,0 +1,41 @@
+﻿{
+  "StartPage": "https://www.google.com/",
+  "Fullscreen": false,
+  "ShowAddressBar": true,
+  "AllowHttp": true,
+  "ShowSystemTray": true,
+  "AlwaysOnTop": false,
+  "RequirePinToClose": false,
+  "AllowDownloads": true,
+  "AllowPopups": true,
+  "AllowExternalProtocols": true,
+  "AllowInsecureCertificates": true,
+  "HideYouTubeShorts": true,
+  "BlockedDomains": [
+    "facebook.com",
+    "tiktok.com",
+    "instagram.com",
+    "x.com",
+    "youtube.com/playables"
+  ],
+  "Theme": "Light",
+  "ExtensionsEnabled": false,
+  "ExitAction": "None",
+  "SyncUrl": "",
+  "SyncApiKey": "",
+  "SyncIntervalSeconds": 120,
+  "SyncUploadHistory": false,
+  "BlockedTitleKeywords": [
+    "play",
+    "game",
+    "proxy",
+    "vpn",
+    "unblock",
+    "بروكسي",
+    "ألعاب",
+    "العاب",
+    "لعبة"
+  ],
+  "ClosePasswordSalt": "",
+  "ClosePasswordHash": ""
+}
